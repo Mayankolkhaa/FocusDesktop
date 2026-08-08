@@ -29,11 +29,18 @@
     <link rel="shortcut icon" href="assets/favicon.png" type="image/x-icon" />
   </head>
   <body>
+    <div class="ambient ambient-1"></div>
+    <div class="ambient ambient-2"></div>
+    <div class="ambient ambient-3"></div>
+
     <section class="auth-gate" id="authGate">
       <div class="auth-card">
         <div class="auth-brand">
-          <h1>FocusBoard</h1>
-          <p>sign in to continue</p>
+          <span class="brand-mark">F</span>
+          <div>
+            <h1>FocusBoard</h1>
+            <p>sign in to continue</p>
+          </div>
         </div>
 
         <div class="auth-tabs">
@@ -93,71 +100,62 @@
             <button class="auth-submit" id="authSubmit" type="submit">
               Login
             </button>
-            <button class="auth-submit" id="forgotPasswordBtn" type="button"  onclick="forgotPassword()">
+            <button class="auth-submit" id="forgotPasswordBtn" type="button" onclick="forgotPassword()">
               Forgot
             </button>
           </div>
-          <button class="auth-submit" id="signInWithGoogle" type="button" onclick="googleSignIn()">
-              login with google
+          <button class="auth-submit auth-submit--wide" id="signInWithGoogle" type="button" onclick="googleSignIn()">
+            Sign in with Google
           </button>
         </form>
       </div>
     </section>
+
     <main style="display: none">
       <section class="daytimewheater-sec">
         <div class="left">
           <!-- dynamic data -->
         </div>
         <div class="center">
-          <button class="fetch-btn">Fetch :- Days || Time || Wheather</button>
+          <button class="fetch-btn">Fetch :- Days || Time || Weather</button>
         </div>
         <div class="right">
           <!-- dynamic data -->
         </div>
       </section>
+
       <section class="showcase">
         <div class="box" id="0">
-          <img src="assets/todo-img.jpg" alt="todo-img" /><span
-            >Task Planner</span
-          >
+          <img src="assets/todo-img.jpg" alt="todo-img" />
+          <span>Task Planner</span>
         </div>
         <div class="box" id="1">
-          <img src="assets/dailytimer.jpg" alt="dailytimer-img" /><span
-            >Time Blocking</span
-          >
+          <img src="assets/dailytimer.jpg" alt="dailytimer-img" />
+          <span>Time Blocking</span>
         </div>
         <div class="box" id="2">
-          <img src="assets/kanban.jpg" alt="kanban-img" /><span
-            >Kanban board</span
-          >
+          <img src="assets/kanban.jpg" alt="kanban-img" />
+          <span>Kanban board</span>
         </div>
         <div class="box" id="3">
-          <img src="assets/pomododmo'.jpg" alt="pomodomo-timer-img" /><span
-            >pomodomo timer</span
-          >
+          <img src="assets/pomododmo'.jpg" alt="pomodomo-timer-img" />
+          <span>Pomodoro timer</span>
         </div>
         <div class="box" id="4">
-          <img src="assets/goals.jpg" alt="daily-goal-img" /><span
-            >Sticky Notes</span
-          >
+          <img src="assets/goals.jpg" alt="daily-goal-img" />
+          <span>Sticky Notes</span>
         </div>
-        <div class="fixedtheme"></div>
+        <div class="fixedtheme" aria-label="Toggle theme"></div>
       </section>
+
       <section class="mq-sec">
         <div class="quote-box">
           <q cite="https://api-ninjas.com/api/quotes#v2-randomquotes"></q>
-          <img
-            class="bottom-quote"
-            src="assets/quote1.png"
-            alt="top-left-quote"
-          />
-          <img
-            class="top-quote"
-            src="assets/quote2.png"
-            alt="bottom-right-quote"
-          />
+          <img class="bottom-quote" src="assets/quote1.png" alt="top-left-quote" />
+          <img class="top-quote" src="assets/quote2.png" alt="bottom-right-quote" />
         </div>
       </section>
+
       <section class="openBox todo">
         <div class="top-wrapper">
           <h2>Your personalised task list</h2>
@@ -166,21 +164,8 @@
         <div class="todo-mid-wrapper">
           <div class="box">
             <form id="todo-form">
-              <input
-                class="form-elem"
-                type="text"
-                name="name"
-                id="name"
-                placeholder="Your Task Name"
-                required
-              />
-              <textarea
-                class="form-elem textarea"
-                name="task-desc"
-                id="tast-desc"
-                placeholder="Enter Task Description here.."
-                required
-              ></textarea>
+              <input class="form-elem" type="text" name="name" id="name" placeholder="Your Task Name" required />
+              <textarea class="form-elem textarea" name="task-desc" id="tast-desc" placeholder="Enter Task Description here.." required></textarea>
               <div class="input-wrapper">
                 <input type="checkbox" name="checkbox" id="checkbox" />
                 <label for="checkbox">Mark as Important</label>
@@ -204,6 +189,7 @@
           </div>
         </div>
       </section>
+
       <section class="openBox task">
         <div class="top-wrapper">
           <h2>plan your day with time blocking technique</h2>
@@ -213,6 +199,7 @@
           <!-- wrapper -->
         </div>
       </section>
+
       <section class="openBox kanban-board">
         <div class="top-wrapper">
           <h2>See work in motion</h2>
@@ -224,18 +211,8 @@
         <div class="kanban-mid-wrapper">
           <div class="addoverlay hidden">
             <form id="taskform">
-              <input
-                required
-                type="text"
-                name="title"
-                placeholder="Enter Task Name"
-              />
-              <textarea
-                required
-                name="desc"
-                id="desc"
-                placeholder="Enter Description"
-              ></textarea>
+              <input required type="text" name="title" placeholder="Enter Task Name" />
+              <textarea required name="desc" id="desc" placeholder="Enter Description"></textarea>
               <button type="submit">Add Task</button>
             </form>
           </div>
@@ -262,6 +239,7 @@
           </div>
         </div>
       </section>
+
       <section class="openBox pomodomo">
         <div class="top-wrapper">
           <h2>study with me !!</h2>
@@ -269,13 +247,7 @@
         </div>
         <div class="pomodomo-mid-wrapper">
           <div class="left">
-            <video
-              src="assets/motion-graphic-pomodomo-1.mp4  "
-              autoplay
-              loop
-              muted
-              playsinline
-            ></video>
+            <video src="assets/motion-graphic-pomodomo-1.mp4" autoplay loop muted playsinline></video>
           </div>
           <div class="right">
             <button class="work-session">work session</button>
@@ -288,6 +260,7 @@
           </div>
         </div>
       </section>
+
       <section class="openBox goal">
         <div class="top-wrapper">
           <h2>Store what you’ll need later</h2>
@@ -310,12 +283,8 @@
         </section>
       </section>
     </main>
-    <button
-      style="display: none"
-      class="logout-btn"
-      id="logoutBtn"
-      onclick="authLogout()"
-    >
+
+    <button style="display: none" class="logout-btn" id="logoutBtn" onclick="authLogout()">
       <i class="ri-logout-box-r-line"></i> logout
     </button>
     <script type="module" src="script.js"></script>

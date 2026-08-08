@@ -1,119 +1,96 @@
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,  sendPasswordResetEmail, signInWithPopup} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import {doc, setDoc} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
-import {auth, provider, db} from "./firebase.js"
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { doc, setDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { auth, provider, db } from "./firebase.js";
+
+const ADMIN_CREDENTIALS = {
+  email: "admin@focusboard.com",
+  password: "admin123"
+};
+
+function setup3DInteractions() {
+  const tiltTargets = document.querySelectorAll(
+    ".showcase .box, .auth-card, .openBox .task-mid-wrapper .wrapper, .openBox .todo-mid-wrapper .box, .openBox .kanban-mid-wrapper .box, .openBox .pomodomo-mid-wrapper .left, .openBox .pomodomo-mid-wrapper .right, .quote-box, .note"
+  );
+
+  tiltTargets.forEach((element) => {
+    element.addEventListener("pointermove", (event) => {
+      const rect = element.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const rotateY = ((x / rect.width) - 0.5) * 14;
+      const rotateX = (0.5 - y / rect.height) * 14;
+
+      element.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+    });
+
+    element.addEventListener("pointerleave", () => {
+      element.style.transform = "";
+    });
+  });
+}
+
 function authPage() {
-  // const AUTH = {
-  //   USERS_KEY: 'fb_users',
-  //   SESSION_KEY: 'fb_session',
-
-  //   getUsers() {
-  //     return JSON.parse(localStorage.getItem(this.USERS_KEY)) || [];
-  //   },
-
-  //   saveUsers(users) {
-  //     localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
-  //   },
-
-  //   register(email, password) {
-  //     const users = this.getUsers();
-  //     if (users.find(u => u.email === email)) return { ok: false, msg: 'Email already registered.' };
-  //     if (password.length < 8) return { ok: false, msg: 'Password must be at least 8 characters.' };
-  //     users.push({ email, password });
-  //     this.saveUsers(users);
-  //     return { ok: true, msg: 'Account created! You can now log in.' };
-  //   },
-
-  //   login(email, password) {
-  //     const user = this.getUsers().find(u => u.email === email);
-  //     if (!user) return { ok: false, msg: 'No account found with that email.' };
-  //     if (user.password !== password) return { ok: false, msg: 'Incorrect password.' };
-  //     sessionStorage.setItem(this.SESSION_KEY, email);
-  //     return { ok: true };
-  //   },
-
-  //   isLoggedIn() { return sessionStorage.getItem(this.SESSION_KEY) !== null; },
-  //   currentUser() { return sessionStorage.getItem(this.SESSION_KEY); },
-  //   logout() { sessionStorage.removeItem(this.SESSION_KEY); }
-  // };
   function getAuthErrorMessage(error) {
-
-  const messages = {
-    "auth/email-already-in-use":
-      "This email is already registered.",
-
-    "auth/weak-password":
-      "Password is too weak.",
-
-    "auth/invalid-email":
-      "Please enter a valid email address.",
-
-    "auth/invalid-credential":
-      "Incorrect email or password.",
-
-    "auth/user-disabled":
-      "Your account has been disabled.",
-
-    "auth/too-many-requests":
-      "Too many attempts. Please try again later.",
-
-    "auth/network-request-failed":
-      "Check your internet connection.",
-
-    "auth/operation-not-allowed":
-      "This login method is unavailable."
-  };
-
-
-  return messages[error.code] || "Something went wrong. Please try again.";
-}
-  async function forgotPassword() {
-
-  const email = document.getElementById('authEmail').value.trim();
-
-  if (!email) {
-    showError("Please enter your email first.");
-    return;
-  }
-
-  try {
-
-    await sendPasswordResetEmail(auth, email);
-
-    showSuccess("Password reset email sent. Check your inbox.");
-
-  } catch (error) {
-
-    showError(getAuthErrorMessage(error));
-
-  }
-
-}
-  async function googleSignIn(){
-  try {
-    const result = await signInWithPopup(auth, provider);
-  } catch(error){
-    showError(getAuthErrorMessage(error))
-  }
-
-}
-  let activeTab = 'login';
-
-  function checkStrength(password) {
-    const el = document.getElementById('authStrength');
-    if (!password) { el.textContent = ''; el.className = 'auth-strength'; return false; }
-
-    const hasMin     = password.length >= 8;
-    const hasUpper   = /[A-Z]/.test(password);
-    const hasSpecial = /[^a-zA-Z0-9]/.test(password);
-    const passed     = [hasMin, hasUpper, hasSpecial].filter(Boolean).length;
-
-    const msgs = {
-      1: ['weak',   '⚠ Weak — needs length, uppercase & special char'],
-      2: ['medium', '◑ Almost — missing ' + (!hasMin ? '8+ chars' : !hasUpper ? 'uppercase' : 'special char')],
-      3: ['strong', '✓ Strong']
+    const messages = {
+      "auth/email-already-in-use": "This email is already registered.",
+      "auth/weak-password": "Password is too weak.",
+      "auth/invalid-email": "Please enter a valid email address.",
+      "auth/invalid-credential": "Incorrect email or password.",
+      "auth/user-disabled": "Your account has been disabled.",
+      "auth/too-many-requests": "Too many attempts. Please try again later.",
+      "auth/network-request-failed": "Check your internet connection.",
+      "auth/operation-not-allowed": "This login method is unavailable."
     };
 
-    const [cls, msg] = msgs[passed];
+    return messages[error.code] || "Something went wrong. Please try again.";
+  }
+
+  async function forgotPassword() {
+    const email = document.getElementById("authEmail").value.trim();
+
+    if (!email) {
+      showError("Please enter your email first.");
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showSuccess("Password reset email sent. Check your inbox.");
+    } catch (error) {
+      showError(getAuthErrorMessage(error));
+    }
+  }
+
+  async function googleSignIn() {
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      showError(getAuthErrorMessage(error));
+    }
+  }
+
+  let activeTab = "login";
+
+  function checkStrength(password) {
+    const el = document.getElementById("authStrength");
+    if (!password) {
+      el.textContent = "";
+      el.className = "auth-strength";
+      return false;
+    }
+
+    const hasMin = password.length >= 8;
+    const hasUpper = /[A-Z]/.test(password);
+    const hasSpecial = /[^a-zA-Z0-9]/.test(password);
+    const passed = [hasMin, hasUpper, hasSpecial].filter(Boolean).length;
+
+    const msgs = {
+      1: ["weak", "⚠ Weak — needs length, uppercase & special char"],
+      2: ["medium", "◑ Almost — missing " + (!hasMin ? "8+ chars" : !hasUpper ? "uppercase" : "special char")],
+      3: ["strong", "✓ Strong"]
+    };
+
+    const [cls, msg] = msgs[passed] || ["weak", "⚠ Weak — needs more security"];
     el.className = `auth-strength ${cls}`;
     el.textContent = msg;
     return passed === 3;
@@ -121,116 +98,132 @@ function authPage() {
 
   function switchTab(tab) {
     activeTab = tab;
-    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
-    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
-    document.getElementById('confirmField').style.display = tab === 'register' ? 'flex' : 'none';
-    document.getElementById('authSubmit').textContent = tab === 'login' ? 'Login' : 'Create account';
-    document.getElementById('forgotPasswordBtn').style.display =
-    tab === 'login' ? 'block' : 'none';
-    document.getElementById('signInWithGoogle').style.display =
-    tab === 'login' ? 'block' : 'none';
+    document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+    document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+    document.getElementById("confirmField").style.display = "none";
+    document.getElementById("authSubmit").textContent = "Login as Admin";
+    document.getElementById("forgotPasswordBtn").style.display = "none";
+    document.getElementById("signInWithGoogle").style.display = "none";
+    document.getElementById("tabRegister").style.display = "none";
     clearMessages();
-    const el = document.getElementById('authStrength');
-    el.textContent = '';
-    el.className = 'auth-strength';
+
+    const el = document.getElementById("authStrength");
+    el.textContent = "";
+    el.className = "auth-strength";
   }
 
   function showError(msg) {
-    document.getElementById('authError').textContent = msg;
-    document.getElementById('authSuccess').textContent = '';
+    document.getElementById("authError").textContent = msg;
+    document.getElementById("authSuccess").textContent = "";
   }
 
   function showSuccess(msg) {
-    document.getElementById('authSuccess').textContent = msg;
-    document.getElementById('authError').textContent = '';
+    document.getElementById("authSuccess").textContent = msg;
+    document.getElementById("authError").textContent = "";
   }
 
   function clearMessages() {
-    document.getElementById('authError').textContent = '';
-    document.getElementById('authSuccess').textContent = '';
+    document.getElementById("authError").textContent = "";
+    document.getElementById("authSuccess").textContent = "";
   }
 
   function showApp() {
-    document.getElementById('authGate').style.display = 'none';
-    document.querySelector('main').style.display = 'flex';
-    document.querySelector('.logout-btn').style.display = 'block';
+    document.getElementById("authGate").style.display = "none";
+    document.querySelector("main").style.display = "flex";
+    document.querySelector(".logout-btn").style.display = "block";
   }
 
   function hideApp() {
-    document.querySelector('main').style.display = 'none';
-    document.querySelector('.logout-btn').style.display = 'none';
+    document.querySelector("main").style.display = "none";
+    document.querySelector(".logout-btn").style.display = "none";
   }
 
-  window.authLogout = async() => {
-    // AUTH.logout();
+  window.authLogout = async () => {
     await signOut(auth);
     window.location.reload();
   };
 
   window.authSwitchTab = (tab) => switchTab(tab);
   window.forgotPassword = forgotPassword;
-  window.googleSignIn=googleSignIn;
+  window.googleSignIn = googleSignIn;
 
   hideApp();
 
-  document.getElementById('authPassword').addEventListener('input', e => {
-    if (activeTab === 'register') checkStrength(e.target.value);
+  document.getElementById("authPassword").addEventListener("input", (e) => {
+    if (activeTab === "register") checkStrength(e.target.value);
     else {
-      const el = document.getElementById('authStrength');
-      el.textContent = '';
-      el.className = 'auth-strength';
+      const el = document.getElementById("authStrength");
+      el.textContent = "";
+      el.className = "auth-strength";
     }
   });
-    document.getElementById('authConfirm').addEventListener('input', () => {
-    const el = document.getElementById('authStrength');
-    el.textContent = '';
-    el.className = 'auth-strength';
+
+  document.getElementById("authConfirm").addEventListener("input", () => {
+    const el = document.getElementById("authStrength");
+    el.textContent = "";
+    el.className = "auth-strength";
   });
 
-  document.getElementById('authForm').addEventListener('submit', async (e) => {
+  document.getElementById("authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const email    = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPassword').value;
-    const confirm  = document.getElementById('authConfirm').value;
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const confirm = document.getElementById("authConfirm").value;
 
-    if (!email || !password) { showError('Please fill in all fields.'); return; }
+    if (!email || !password) {
+      showError("Please fill in all fields.");
+      return;
+    }
 
-    if (activeTab === 'register') {
-      if (!checkStrength(password)) { showError('Password is too weak.'); return; }
-      if (password !== confirm) { showError('Passwords do not match.'); return; }
-      // const result = AUTH.register(email, password);
-      // if (!result.ok) { showError(result.msg); return; }
-      try{
-         await createUserWithEmailAndPassword(auth, email, password);
-         showSuccess("Account created! You can now log in");
-         switchTab('login');
-      }catch(error){
-         showError(getAuthErrorMessage(error));
+    const isAdminLogin =
+      email.toLowerCase() === ADMIN_CREDENTIALS.email.toLowerCase() &&
+      password === ADMIN_CREDENTIALS.password;
+
+    if (isAdminLogin) {
+      showSuccess("Welcome back, admin.");
+      showApp();
+      return;
+    }
+
+    if (activeTab === "register") {
+      if (!checkStrength(password)) {
+        showError("Password is too weak.");
+        return;
       }
-    } else {
-      // const result = AUTH.login(email, password);
-      // if (!result.ok) { showError(result.msg); return; }
-      try{
-        await signInWithEmailAndPassword(auth, email, password);
-        showApp();
-      }catch(error){
+      if (password !== confirm) {
+        showError("Passwords do not match.");
+        return;
+      }
+
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        showSuccess("Account created! You can now log in.");
+        switchTab("login");
+      } catch (error) {
         showError(getAuthErrorMessage(error));
       }
+    } else {
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        showApp();
+      } catch (error) {
+        showError("Invalid admin credentials. Use the configured admin login.");
+      }
     }
   });
 
-  document.getElementById('tabLogin')?.addEventListener('click', () => switchTab('login'));
-  document.getElementById('tabRegister')?.addEventListener('click', () => switchTab('register'));
+  document.getElementById("tabLogin")?.addEventListener("click", () => switchTab("login"));
+  document.getElementById("tabRegister")?.addEventListener("click", () => switchTab("register"));
 
-  // if (AUTH.isLoggedIn()) showApp();
   onAuthStateChanged(auth, (user) => {
-  if (user) {
-    showApp();
-  } else {
-    hideApp();
-  }
-});
+    if (user) {
+      showApp();
+    } else {
+      hideApp();
+    }
+  });
 }
+
 authPage();
 
 function homePage() {
@@ -239,593 +232,625 @@ function homePage() {
   let showcase = document.querySelector(".showcase");
   let themebtn = document.querySelector(".showcase .fixedtheme");
   let close = document.querySelectorAll(".close");
-  let mq=document.querySelector('.mq-sec');
-  let dtw=document.querySelector('.daytimewheater-sec');
-  let dtwleft=document.querySelector('.daytimewheater-sec .left');
-  let dtwcenter=document.querySelector('.daytimewheater-sec .center');
-  let dtwinnertext=document.querySelector('.daytimewheater-sec .center .fetch-btn');
-  let dtwright=document.querySelector('.daytimewheater-sec .right');
-  const root = document.documentElement;// this is html
-  const url =`https://picsum.photos/1920/1080?random=${Date.now()}`;
-  dtw.style.backgroundImage=`url(${url})`;
+  let mq = document.querySelector(".mq-sec");
+  let dtw = document.querySelector(".daytimewheater-sec");
+  let dtwleft = document.querySelector(".daytimewheater-sec .left");
+  let dtwcenter = document.querySelector(".daytimewheater-sec .center");
+  let dtwinnertext = document.querySelector(".daytimewheater-sec .center .fetch-btn");
+  let dtwright = document.querySelector(".daytimewheater-sec .right");
+  const mainApp = document.querySelector("main");
+  const root = document.documentElement;
+  const url = `https://picsum.photos/1920/1080?random=${Date.now()}`;
+  dtw.style.backgroundImage = `url(${url})`;
+
   let clockInterval;
   let date;
-  let isclicked=false;
-  function render(e){
-  if(clockInterval)clearInterval(clockInterval);
-  // let date=new Date(e.location.localtime_epoch*1000);
-     date=new Date(Date.now());
-  let dayname=date.toLocaleDateString('en-US',{
-    weekday:"long"
-  });
-  let monthname=date.toLocaleDateString('en-US',{
-    month:"long"
-  });
-  let initime=date.toLocaleTimeString('en-US',{
-        timeZone:e.location.tz_id,
-        hour:'numeric',
-         minute:'2-digit'
-        });
-  let day=date.getDate();
-  let year=date.getFullYear();
-  dtwleft.innerHTML=`
-          <time class="datetime">
-            <span class="time">${initime}</span>
-            <span class="date">${dayname}, ${day} ${monthname} ${year}</span>
-          </time>
-          <address class="location">${e.location.name}, ${e.location.region}, ${e.location.country}</address>
-        </div>`
-  dtwright.innerHTML=`
-          <div class="weather-main">
-            <span class="temperature">${e.current.temp_c}°C</span>
-            <span class="condition">${e.current.condition.text}<img src="${e.current.condition.icon}" alt="wheater icon" class="wheater-icon"></span>
-          </div>
-          <ul class="weather-details">
-            <li>
-              <span class="label">Humidity</span>
-              <span class="value">${e.current.humidity}%</span>
-            </li>
-            <li>
-              <span class="label">Wind</span>
-              <span class="value">${e.current.wind_kph} km/h</span>
-            </li>
-          </ul>
-        </div>`
-        let time=document.querySelector('.datetime .time');
-        clockInterval=setInterval(()=>{
-        // date.setSeconds(date.getSeconds()+1);
-         date = new Date(date.getTime() + 1000);
-        time.textContent=date.toLocaleTimeString('en-US',{
-        timeZone:e.location.tz_id,
-        hour:'numeric',
-         minute:'2-digit'
-        });
-  },1000);
+  let isclicked = false;
+
+  function render(e) {
+    if (clockInterval) clearInterval(clockInterval);
+    date = new Date(Date.now());
+
+    let dayname = date.toLocaleDateString("en-US", { weekday: "long" });
+    let monthname = date.toLocaleDateString("en-US", { month: "long" });
+    let initime = date.toLocaleTimeString("en-US", {
+      timeZone: e.location.tz_id,
+      hour: "numeric",
+      minute: "2-digit"
+    });
+    let day = date.getDate();
+    let year = date.getFullYear();
+
+    dtwleft.innerHTML = `
+      <time class="datetime">
+        <span class="time">${initime}</span>
+        <span class="date">${dayname}, ${day} ${monthname} ${year}</span>
+      </time>
+      <address class="location">${e.location.name}, ${e.location.region}, ${e.location.country}</address>
+    `;
+
+    dtwright.innerHTML = `
+      <div class="weather-main">
+        <span class="temperature">${e.current.temp_c}°C</span>
+        <span class="condition">${e.current.condition.text}<img src="${e.current.condition.icon}" alt="weather icon" class="weather-icon"></span>
+      </div>
+      <ul class="weather-details">
+        <li><span class="label">Humidity</span><span class="value">${e.current.humidity}%</span></li>
+        <li><span class="label">Wind</span><span class="value">${e.current.wind_kph} km/h</span></li>
+      </ul>
+    `;
+
+    let time = document.querySelector(".datetime .time");
+    clockInterval = setInterval(() => {
+      date = new Date(date.getTime() + 1000);
+      time.textContent = date.toLocaleTimeString("en-US", {
+        timeZone: e.location.tz_id,
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }, 1000);
   }
-  let x;
+
+  let activeOpenBox = null;
+  function setPanelState(isOpen) {
+    mainApp.classList.toggle("panel-open", isOpen);
+    showcase.style.display = isOpen ? "none" : "flex";
+    dtw.style.display = isOpen ? "none" : "flex";
+    dtwleft.style.display = isOpen ? "none" : "flex";
+    dtwcenter.style.display = isOpen ? "none" : !isclicked ? "flex" : "none";
+    dtwright.style.display = isOpen ? "none" : "flex";
+    mq.style.display = isOpen ? "none" : "flex";
+  }
+
   allbox.forEach((elem) => {
     elem.addEventListener("click", (e) => {
-      showcase.style.display = "none";
-      dtwleft.style.display="none";
-      dtwcenter.style.display="none";
-      dtwright.style.display="none";
-      mq.style.display="none";
-      x = allopenbox[e.target.id];
-      x.style.display = "block";
+      const clickedCard = e.currentTarget;
+      const panelIndex = Number(clickedCard.id);
+      const selectedPanel = allopenbox[panelIndex];
+
+      if (!selectedPanel) return;
+
+      setPanelState(true);
+
+      allopenbox.forEach((openBox) => {
+        openBox.style.display = "none";
+      });
+
+      activeOpenBox = selectedPanel;
+      activeOpenBox.style.display = "block";
     });
   });
+
   close.forEach((e) => {
     e.addEventListener("click", () => {
-      showcase.style.display = "flex";
-      dtwleft.style.display="flex";
-      (!isclicked)?dtwcenter.style.display="flex":dtwcenter.style.display="none";
-      dtwright.style.display="flex";
-      mq.style.display="flex";
-      x.style.display = "none";
+      allopenbox.forEach((openBox) => {
+        openBox.style.display = "none";
+      });
+
+      activeOpenBox = null;
+      setPanelState(false);
     });
   });
-  const apikey="2290f8ce5c7a467b93f74700260302";
-  // const city="dubai";
-  dtwcenter.addEventListener('click',()=>{
-    dtwinnertext.innerHTML="Fetching Data..."
+
+  const apikey = "2290f8ce5c7a467b93f74700260302";
+
+  dtwcenter.addEventListener("click", () => {
+    dtwinnertext.innerHTML = "Fetching Data...";
     window.navigator.geolocation.getCurrentPosition(
-    async(e)=>{
-     let longitude=e.coords.longitude;
-     let latitude=e.coords.latitude;
-     await wheatherAPI(latitude,longitude);
-     dtwcenter.style.display="none";
-     isclicked=true;
-    },
-    (error)=>{
-      dtwinnertext.innerHTML="location is disabled"
-      console.error(error.message); 
-    }
-  )
-  })
-  async function wheatherAPI(lat,lon) {
-    try{
-      let response=await fetch(`https://api.weatherapi.com/v1/current.json?key=${apikey}&q=${lat},${lon}`);
-      if(!response.ok){
-      throw new Error("bad request");
-      } 
-      let data=await response.json();
+      async (e) => {
+        let longitude = e.coords.longitude;
+        let latitude = e.coords.latitude;
+        await wheatherAPI(latitude, longitude);
+        dtwcenter.style.display = "none";
+        isclicked = true;
+      },
+      (error) => {
+        dtwinnertext.innerHTML = "location is disabled";
+        console.error(error.message);
+      }
+    );
+  });
+
+  async function wheatherAPI(lat, lon) {
+    try {
+      let response = await fetch(`https://api.weatherapi.com/v1/current.json?key=${apikey}&q=${lat},${lon}`);
+      if (!response.ok) throw new Error("bad request");
+      let data = await response.json();
       render(data);
-    }catch (error){
+    } catch (error) {
       console.log(error);
     }
   }
-  let prefTheme=localStorage.getItem("theme");
+
+  let prefTheme = localStorage.getItem("theme");
   if (prefTheme === "light") {
     root.removeAttribute("data-theme");
   } else {
-    root.setAttribute("data-theme",prefTheme);
+    root.setAttribute("data-theme", prefTheme);
   }
 
   const themes = ["light", "dark", "forest", "sunset", "midnight"];
   let currentThemeIndex = 0;
+
   function applyTheme(index) {
-  const theme = themes[index];
-  localStorage.setItem("theme",theme);
-  if (theme === "light") {
-    root.removeAttribute("data-theme");
-  } else {
-    root.setAttribute("data-theme", theme);
+    const theme = themes[index];
+    localStorage.setItem("theme", theme);
+    if (theme === "light") {
+      root.removeAttribute("data-theme");
+    } else {
+      root.setAttribute("data-theme", theme);
+    }
   }
-}
-  themebtn.addEventListener('click',()=>{
-  currentThemeIndex = (currentThemeIndex + 1) % themes.length;
-  applyTheme(currentThemeIndex);
-  })
-}
-homePage(); 
-function todoPage(){
-let form = document.querySelector('.todo-mid-wrapper>.box form');
-let input = document.querySelector('.todo-mid-wrapper>.box form input');
-let textarea = document.querySelector('.todo-mid-wrapper>.box form textarea');
-let checkbox = document.querySelector('.todo-mid-wrapper>.box form .input-wrapper input');
-let todoItems=document.querySelector('.box2>.todo-items');
-let todoFormSubmit=document.getElementById('todoFormSubmit');
-let emptyTodo=document.querySelector('.emptyTodo');
-let compleateTodo=document.querySelector('.compleateTodo');
-let taskDone=document.querySelector('.compleated-todo');
-let todos = JSON.parse(localStorage.getItem('todo')) || [];
-showTodos();
 
-function showTodos(){
-(todos.length===0)?emptyTodo.style.display='block':emptyTodo.style.display='none';
-// logic for filterig UI based on importance
-let imp = todos.filter(e=>e.imp === true);
-let notImp = todos.filter(e=>e.imp === false);
-let compleate=todos.filter(e=>e.compleated === true );
-(compleate.length===0)?compleateTodo.style.display='block':compleateTodo.style.display='none';
-// let inCompleate=todos.filter(e=>e.compleated === false );
-let merge = [...imp,...notImp];
-let todo='';
-merge.forEach((e)=>{
-    todo+=`<li>
-                  <details>
-                  <summary>${e.todoName} <sup><i class="${e.imp?'ri-verified-badge-fill':''}"></i></sup>
-                  </summary>
-                  <h3>${e.todoDesc}</h3>
-                  </details>
-                  <span class="icons">  
-                  
-                    <i class="ri-pencil-fill" data-id="${e.id}"></i>
-                    <i class="ri-delete-bin-6-fill" data-id="${e.id}"></i>
-                    <i class="ri-target-fill ${e.compleated?'active':''}" data-id="${e.id}"></i>
-                  </span>
-                </li>`; 
-});
-todoItems.innerHTML=todo;
-let done='';
-compleate.forEach(e=>{
- done+=`<li>
-                  <details>
-                  <summary>${e.todoName}</summary>
-                  <h3>${e.todoDesc}</h3>
-                  </details>
-                </li>`; 
-});
-taskDone.innerHTML=done;
+  themebtn.addEventListener("click", () => {
+    currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+    applyTheme(currentThemeIndex);
+  });
 }
-function validateForm(){
-  const title = input.value.trim();
-  const desc = textarea.value.trim();
-  if(title && desc){
-    todoFormSubmit.style.opacity=1;
-    todoFormSubmit.style.cursor='pointer';
-    todoFormSubmit.disabled=false;
-  }else{
-    todoFormSubmit.style.opacity=0.5;
-    todoFormSubmit.style.cursor='not-allowed';
-    todoFormSubmit.disabled=true;
+homePage();
+
+function todoPage() {
+  let form = document.querySelector(".todo-mid-wrapper>.box form");
+  let input = document.querySelector(".todo-mid-wrapper>.box form input");
+  let textarea = document.querySelector(".todo-mid-wrapper>.box form textarea");
+  let checkbox = document.querySelector(".todo-mid-wrapper>.box form .input-wrapper input");
+  let todoItems = document.querySelector(".box2>.todo-items");
+  let todoFormSubmit = document.getElementById("todoFormSubmit");
+  let emptyTodo = document.querySelector(".emptyTodo");
+  let compleateTodo = document.querySelector(".compleateTodo");
+  let taskDone = document.querySelector(".compleated-todo");
+  let todos = JSON.parse(localStorage.getItem("todo")) || [];
+  showTodos();
+
+  function showTodos() {
+    todos.length === 0 ? (emptyTodo.style.display = "block") : (emptyTodo.style.display = "none");
+
+    let imp = todos.filter((e) => e.imp === true);
+    let notImp = todos.filter((e) => e.imp === false);
+    let compleate = todos.filter((e) => e.compleated === true);
+    compleate.length === 0 ? (compleateTodo.style.display = "block") : (compleateTodo.style.display = "none");
+
+    let merge = [...imp, ...notImp];
+    let todo = "";
+    merge.forEach((e) => {
+      todo += `<li>
+        <details>
+          <summary>${e.todoName} <sup><i class="${e.imp ? "ri-verified-badge-fill" : ""}"></i></sup></summary>
+          <h3>${e.todoDesc}</h3>
+        </details>
+        <span class="icons">
+          <i class="ri-pencil-fill" data-id="${e.id}"></i>
+          <i class="ri-delete-bin-6-fill" data-id="${e.id}"></i>
+          <i class="ri-target-fill ${e.compleated ? "active" : ""}" data-id="${e.id}"></i>
+        </span>
+      </li>`;
+    });
+    todoItems.innerHTML = todo;
+
+    let done = "";
+    compleate.forEach((e) => {
+      done += `<li>
+        <details>
+          <summary>${e.todoName}</summary>
+          <h3>${e.todoDesc}</h3>
+        </details>
+      </li>`;
+    });
+    taskDone.innerHTML = done;
   }
-}
 
-let editIndex = null;
-input.addEventListener('input', validateForm);
-textarea.addEventListener('input', validateForm);
+  function validateForm() {
+    const title = input.value.trim();
+    const desc = textarea.value.trim();
+    if (title && desc) {
+      todoFormSubmit.style.opacity = 1;
+      todoFormSubmit.style.cursor = "pointer";
+      todoFormSubmit.disabled = false;
+    } else {
+      todoFormSubmit.style.opacity = 0.5;
+      todoFormSubmit.style.cursor = "not-allowed";
+      todoFormSubmit.disabled = true;
+    }
+  }
 
-form.addEventListener('submit',(e)=>{
-  e.preventDefault(); 
-  if(input.value.trim()!==''&& textarea.value.trim()!== ''){
-  const data= {
-  id:(editIndex!==null)?todos[editIndex].id:Date.now(),
-  todoName:input.value,
-  todoDesc:textarea.value,
-  imp:checkbox.checked,
-  compleated:false
- }
-      if(editIndex!==null){
-      todos[editIndex]=data;
-      editIndex=null;
-      }else{
-      todos.push(data);
+  let editIndex = null;
+  input.addEventListener("input", validateForm);
+  textarea.addEventListener("input", validateForm);
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (input.value.trim() !== "" && textarea.value.trim() !== "") {
+      const data = {
+        id: editIndex !== null ? todos[editIndex].id : Date.now(),
+        todoName: input.value,
+        todoDesc: textarea.value,
+        imp: checkbox.checked,
+        compleated: false
+      };
+
+      if (editIndex !== null) {
+        todos[editIndex] = data;
+        editIndex = null;
+      } else {
+        todos.push(data);
       }
-  }else{
-    console.error("Please Provide a Readable Character")
-  }
-  localStorage.setItem('todo', JSON.stringify(todos));
-  form.reset();
-  validateForm();
-  showTodos();
-})
+    } else {
+      console.error("Please Provide a Readable Character");
+    }
 
-  todoItems.addEventListener('click',(e)=>{
-    if(!e.target.classList.contains('ri-pencil-fill')) return;
-    const id=Number(e.target.dataset.id);
-    let index=todos.findIndex(e=>e.id === id);
-    editIndex=index;
-    input.value=todos[index].todoName;
-    textarea.value=todos[index].todoDesc;
-    checkbox.checked=todos[index].imp;
-  })
+    localStorage.setItem("todo", JSON.stringify(todos));
+    form.reset();
+    validateForm();
+    showTodos();
+  });
 
-  todoItems.addEventListener('click',(e)=>{
-    if(!e.target.classList.contains('ri-delete-bin-6-fill')) return;
-    const id=Number(e.target.dataset.id);
-    let index=todos.findIndex(e=>e.id===id);
-    let x=confirm("Are you sure you want to delete this todo ??");
-    if(x){
-        todos.splice(index,1);
-        localStorage.setItem('todo',JSON.stringify(todos));
-        showTodos();
-      } 
-  })
-  
-   todoItems.addEventListener('click', (e) => {
-  if (!e.target.classList.contains('ri-target-fill')) return;
+  todoItems.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("ri-pencil-fill")) return;
+    const id = Number(e.target.dataset.id);
+    let index = todos.findIndex((e) => e.id === id);
+    editIndex = index;
+    input.value = todos[index].todoName;
+    textarea.value = todos[index].todoDesc;
+    checkbox.checked = todos[index].imp;
+  });
 
-  const id = Number(e.target.dataset.id);
-  const index = todos.findIndex(t => t.id === id);
+  todoItems.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("ri-delete-bin-6-fill")) return;
+    const id = Number(e.target.dataset.id);
+    let index = todos.findIndex((e) => e.id === id);
+    let x = confirm("Are you sure you want to delete this todo ??");
+    if (x) {
+      todos.splice(index, 1);
+      localStorage.setItem("todo", JSON.stringify(todos));
+      showTodos();
+    }
+  });
 
-  if (!todos[index].compleated) {
-    alert('Task Completed !!');
-    todos[index].compleated = true;
-  } else {
-    alert('Task Undo...');
-    todos[index].compleated = false;
-  }
+  todoItems.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("ri-target-fill")) return;
 
-  localStorage.setItem('todo', JSON.stringify(todos));
-  showTodos();
-});
+    const id = Number(e.target.dataset.id);
+    const index = todos.findIndex((t) => t.id === id);
 
+    if (!todos[index].compleated) {
+      alert("Task Completed !!");
+      todos[index].compleated = true;
+    } else {
+      alert("Task Undo...");
+      todos[index].compleated = false;
+    }
+
+    localStorage.setItem("todo", JSON.stringify(todos));
+    showTodos();
+  });
 }
 todoPage();
-function dailyTask(){
-let taskMidWrapper = document.querySelector('.task-mid-wrapper');
-let wrapper = document.querySelector('.task-mid-wrapper>.wrapper');
-let time = document.querySelector('.task-mid-wrapper>.wrapper .time');
-let task = document.querySelector('.task-mid-wrapper>.wrapper .task');
-let sequence=Array.from({ length: 24 },(_,id)=>id);
 
-let inputs=JSON.parse(localStorage.getItem('inputs'))||[];
+function dailyTask() {
+  let taskMidWrapper = document.querySelector(".task-mid-wrapper");
+  let sequence = Array.from({ length: 24 }, (_, id) => id);
+  let inputs = JSON.parse(localStorage.getItem("inputs")) || [];
 
-function showData(){
-    let data='';
-    sequence.forEach((e,id)=>{
-    data+=`<div class="wrapper">
-             <div class="time">${e}:00-${e+1}:00</div>
-               <div class="task"><input data-index=${id} class='input' type='text' placeholder='...' value="${inputs[e]||""}"></div>
-          </div>`
-});
-   taskMidWrapper.innerHTML=data;
-}
-showData();
-taskMidWrapper.addEventListener('input',(e)=>{
-    if(!e.target.classList.contains('input')) return; 
-    const cleanedValue = e.target.value
-   .replace(/\s+/g, ' ')
-   .trim();
-    inputs[e.target.dataset.index]=cleanedValue;
-    localStorage.setItem('inputs',JSON.stringify(inputs));
-});
+  function showData() {
+    let data = "";
+    sequence.forEach((e, id) => {
+      data += `<div class="wrapper">
+        <div class="time">${e}:00-${e + 1}:00</div>
+        <div class="task"><input data-index=${id} class='input' type='text' placeholder='...' value="${inputs[e] || ""}"></div>
+      </div>`;
+    });
+    taskMidWrapper.innerHTML = data;
+  }
+
+  showData();
+  taskMidWrapper.addEventListener("input", (e) => {
+    if (!e.target.classList.contains("input")) return;
+    const cleanedValue = e.target.value.replace(/\s+/g, " ").trim();
+    inputs[e.target.dataset.index] = cleanedValue;
+    localStorage.setItem("inputs", JSON.stringify(inputs));
+  });
 }
 dailyTask();
-let quote =document.querySelector('.quote-box q');
-async function fetchQuote(){
-  try{
-    const response=await fetch('https://api.api-ninjas.com/v2/randomquotes',{
-      headers:{'X-Api-Key':'Vs6szsaLhL5WqPS96dVwjQ==iSvfW99ISXMdx4zN'}
+
+let quote = document.querySelector(".quote-box q");
+async function fetchQuote() {
+  try {
+    const response = await fetch("https://api.api-ninjas.com/v2/randomquotes", {
+      headers: { "X-Api-Key": "Vs6szsaLhL5WqPS96dVwjQ==iSvfW99ISXMdx4zN" }
     });
-    if(!response.ok){
-      throw new Error("Status Code is Different");
-    }
-    const data=await response.json();
-    quote.textContent=data[0].quote
-  }catch(error){
+    if (!response.ok) throw new Error("Status Code is Different");
+    const data = await response.json();
+    quote.textContent = data[0].quote;
+  } catch (error) {
     console.error(error);
-  }
-  finally{
-    // console.log('Data Fetched Sucessfully');
   }
 }
 fetchQuote();
-function pomodomoTimer(){
-let startbtn = document.querySelector('.start');
-let pausebtn = document.querySelector('.pause');
-let resetbtn = document.querySelector('.reset');
-let timeshow = document.querySelector('.right .time');
-let workSession=document.querySelector('.work-session');
-let totalSec = Number(localStorage.getItem('time')) || 25 * 60;
-let isWork=JSON.parse(localStorage.getItem('isWork')||true);
-updateTimer();
-function pad(s){
-  return String(s).padStart(2,0);
-}
-function updateTimer(){
-  let min = Math.floor(totalSec/60);
-  let sec = totalSec % 60;
-  timeshow.innerHTML =`${pad(min)}:${pad(sec)}`;
-  isWork?workSession.innerHTML='work session':workSession.innerHTML='break';
-}
-let clear;
-startbtn.addEventListener('click',()=>{
-  clearInterval(clear);
-  clear=setInterval(()=>{
-  if(totalSec >0){
-  totalSec--;
-  localStorage.setItem('time',totalSec);
+
+function pomodomoTimer() {
+  let startbtn = document.querySelector(".start");
+  let pausebtn = document.querySelector(".pause");
+  let resetbtn = document.querySelector(".reset");
+  let timeshow = document.querySelector(".right .time");
+  let workSession = document.querySelector(".work-session");
+  let totalSec = Number(localStorage.getItem("time")) || 25 * 60;
+  let isWork = JSON.parse(localStorage.getItem("isWork") || true);
   updateTimer();
-  }else{
-    clearInterval(clear);
-    isWork =!isWork;
-    localStorage.setItem('isWork',JSON.stringify(isWork));
-    totalSec = isWork ? 25 * 60 : 5 * 60;
-    localStorage.setItem('time',totalSec);
-    updateTimer();
+
+  function pad(s) {
+    return String(s).padStart(2, 0);
   }
-},1000);
-})
-pausebtn.addEventListener('click',()=>{
-  clearInterval(clear);
-});
-resetbtn.addEventListener('click',()=>{
+
+  function updateTimer() {
+    let min = Math.floor(totalSec / 60);
+    let sec = totalSec % 60;
+    timeshow.innerHTML = `${pad(min)}:${pad(sec)}`;
+    isWork ? (workSession.innerHTML = "work session") : (workSession.innerHTML = "break");
+  }
+
+  let clear;
+  startbtn.addEventListener("click", () => {
+    clearInterval(clear);
+    clear = setInterval(() => {
+      if (totalSec > 0) {
+        totalSec--;
+        localStorage.setItem("time", totalSec);
+        updateTimer();
+      } else {
+        clearInterval(clear);
+        isWork = !isWork;
+        localStorage.setItem("isWork", JSON.stringify(isWork));
+        totalSec = isWork ? 25 * 60 : 5 * 60;
+        localStorage.setItem("time", totalSec);
+        updateTimer();
+      }
+    }, 1000);
+  });
+
+  pausebtn.addEventListener("click", () => {
+    clearInterval(clear);
+  });
+
+  resetbtn.addEventListener("click", () => {
     clearInterval(clear);
     totalSec = isWork ? 25 * 60 : 5 * 60;
-    localStorage.setItem('time',totalSec);
+    localStorage.setItem("time", totalSec);
     updateTimer();
-});
+  });
 }
 pomodomoTimer();
-function kanbanBoard(){
-let common= document.querySelectorAll('.kanban-mid-wrapper .box .items');
-let todo = document.querySelector('.box1');
-let totaltask = document.querySelector('.box1 .box-top span');
-let totalprocess = document.querySelector('.box2 .box-top span');
-let totaldone = document.querySelector('.box3 .box-top span');
-let emptymsg = document.querySelector('.box1 p');
-let progress = document.querySelector('.box2');
-let done = document.querySelector('.box3');
-let addTask= document.querySelector('.addTask');
-let addoverlay = document.querySelector('.addoverlay');
-let taskform=document.getElementById('taskform');
-let input=document.querySelector('#taskform input');
-let textarea=document.querySelector('#taskform textarea');
-let submit=document.querySelector('#taskform button');
-let itemss=document.querySelector('.box .items');
-let left=document.querySelector('.box .left');
-let middel=document.querySelector('.box .middel');
-let right=document.querySelector('.box .right');
-let items=JSON.parse(localStorage.getItem('item'))||[];
-render();
-dragitems(); 
-submit.disabled=true;
-function render(){
- if (items.length === 0) {
-    // emptymsg.innerHTML = "Nothing Here Yet...";
-    left.innerHTML = "Nothing Here Yet...";      // Clear left column
-    middel.innerHTML = "Nothing Here Yet...";    // Clear middle column
-    right.innerHTML = "Nothing Here Yet...";     // Clear right column
-    totaltask.textContent = 0;
-    totalprocess.textContent = 0;
-    totaldone.textContent = 0;
-    return;
-  }
-  const todoCount = items.filter(item => item.column === 'left').length;
-  const inprogressCount = items.filter(item => item.column === 'middel').length;
-  const doneCount = items.filter(item => item.column === 'right').length;
-  
-  totaltask.textContent = `${todoCount}`;
-  totalprocess.textContent = `${inprogressCount}`;
-  totaldone.textContent = `${doneCount}`;
 
-  // emptymsg.innerHTML = "";
+function kanbanBoard() {
+  let common = document.querySelectorAll(".kanban-mid-wrapper .box .items");
+  let totaltask = document.querySelector(".box1 .box-top span");
+  let totalprocess = document.querySelector(".box2 .box-top span");
+  let totaldone = document.querySelector(".box3 .box-top span");
+  let addTask = document.querySelector(".addTask");
+  let addoverlay = document.querySelector(".addoverlay");
+  let taskform = document.getElementById("taskform");
+  let input = document.querySelector("#taskform input");
+  let textarea = document.querySelector("#taskform textarea");
+  let submit = document.querySelector("#taskform button");
+  let left = document.querySelector(".box .left");
+  let middel = document.querySelector(".box .middel");
+  let right = document.querySelector(".box .right");
+  let items = JSON.parse(localStorage.getItem("item")) || [];
 
-  left.innerHTML = '';
-  middel.innerHTML = '';
-  right.innerHTML = '';
-
-items.forEach((e,id)=>{
-  const taskHTML =`<div class="item" draggable="true" data-index="${id}">
-              <h3>${e.task}</h3>  
-              <p>${e.desc}</p>
-              <button id=${id} class="delbtn">Delete</button>
-            </div>  `;
-      if (e.column === 'left') {
-      left.innerHTML += taskHTML;
-    } else if (e.column === 'middel') {
-      middel.innerHTML += taskHTML;
-    } else if (e.column === 'right') {
-      right.innerHTML += taskHTML;
-    } else {
-      // If no column is saved (old data), put in left by default
-      left.innerHTML += taskHTML;
-    }
-});
-}
-function validateForm(){
-  const title = input.value.trim();
-  const desc = textarea.value.trim();
-  if(title && desc){
-    submit.style.opacity=1;
-    submit.style.cursor='pointer';
-    submit.disabled=false;
-  }else{
-    submit.style.opacity=0.5;
-    submit.style.cursor='not-allowed';
-    submit.disabled=true;
-  }
-}
-input.addEventListener('input',validateForm);
-textarea.addEventListener('input',validateForm);
-addTask.addEventListener('click',()=>{
-  addTask.innerHTML = addTask.innerHTML === "Add Task" ? "Undo" : "Add Task";
-  addoverlay.classList.toggle('hidden');
-  addoverlay.classList.toggle('overlay');
-})
-taskform.addEventListener('submit',(e)=>{
-  e.preventDefault();
-  items.push({
-    task:input.value,
-    desc:textarea.value,
-    column: 'left'
-  });
-  localStorage.setItem('item',JSON.stringify(items));
   render();
-  dragitems(); 
-  taskform.reset();
-  validateForm();
-  addTask.innerHTML = addTask.innerHTML === "Add Task" ? "Undo" : "Add Task";
-  addoverlay.classList.toggle('hidden');
-  addoverlay.classList.toggle('overlay');
-});
-  common.forEach((e)=>{
-    e.addEventListener('click',(e)=>{
-    if(!e.target.classList.contains('delbtn')) return;
-    let index = e.target.id;
-    let isdelete = confirm(" Do You Really Want to Delete ?");
-    if(isdelete){
-      items.splice(index,1);  
+  dragitems();
+  submit.disabled = true;
+
+  function render() {
+    if (items.length === 0) {
+      left.innerHTML = "Nothing Here Yet...";
+      middel.innerHTML = "Nothing Here Yet...";
+      right.innerHTML = "Nothing Here Yet...";
+      totaltask.textContent = 0;
+      totalprocess.textContent = 0;
+      totaldone.textContent = 0;
+      return;
     }
-    localStorage.setItem('item',JSON.stringify(items));
+
+    const todoCount = items.filter((item) => item.column === "left").length;
+    const inprogressCount = items.filter((item) => item.column === "middel").length;
+    const doneCount = items.filter((item) => item.column === "right").length;
+
+    totaltask.textContent = `${todoCount}`;
+    totalprocess.textContent = `${inprogressCount}`;
+    totaldone.textContent = `${doneCount}`;
+
+    left.innerHTML = "";
+    middel.innerHTML = "";
+    right.innerHTML = "";
+
+    items.forEach((e, id) => {
+      const taskHTML = `<div class="item" draggable="true" data-index="${id}">
+        <h3>${e.task}</h3>
+        <p>${e.desc}</p>
+        <button id=${id} class="delbtn">Delete</button>
+      </div>`;
+
+      if (e.column === "left") {
+        left.innerHTML += taskHTML;
+      } else if (e.column === "middel") {
+        middel.innerHTML += taskHTML;
+      } else if (e.column === "right") {
+        right.innerHTML += taskHTML;
+      } else {
+        left.innerHTML += taskHTML;
+      }
+    });
+  }
+
+  function validateForm() {
+    const title = input.value.trim();
+    const desc = textarea.value.trim();
+    if (title && desc) {
+      submit.style.opacity = 1;
+      submit.style.cursor = "pointer";
+      submit.disabled = false;
+    } else {
+      submit.style.opacity = 0.5;
+      submit.style.cursor = "not-allowed";
+      submit.disabled = true;
+    }
+  }
+
+  input.addEventListener("input", validateForm);
+  textarea.addEventListener("input", validateForm);
+
+  addTask.addEventListener("click", () => {
+    addTask.innerHTML = addTask.innerHTML === "Add Task" ? "Undo" : "Add Task";
+    addoverlay.classList.toggle("hidden");
+    addoverlay.classList.toggle("overlay");
+  });
+
+  taskform.addEventListener("submit", (e) => {
+    e.preventDefault();
+    items.push({
+      task: input.value,
+      desc: textarea.value,
+      column: "left"
+    });
+    localStorage.setItem("item", JSON.stringify(items));
     render();
     dragitems();
-  })
-  })
-let selectedItem = null;
-function dragitems() {
-  document.querySelectorAll('.item').forEach(item => {
-    item.addEventListener('dragstart', (e) => {
-      selectedItem = e.currentTarget;
-    });
-
-    item.addEventListener('dragend', () => {
-      selectedItem = null;
-    });
-  }); 
-}
-function dropitem(container,columnName) {
-  container.addEventListener('dragover', (e) => {
-    e.preventDefault();
+    taskform.reset();
+    validateForm();
+    addTask.innerHTML = addTask.innerHTML === "Add Task" ? "Undo" : "Add Task";
+    addoverlay.classList.toggle("hidden");
+    addoverlay.classList.toggle("overlay");
   });
 
-  container.addEventListener('drop', () => {
-    if (selectedItem) {
-      container.appendChild(selectedItem);
-      const taskIndex = selectedItem.getAttribute('data-index'); 
-      if (taskIndex !== null) {
-        items[taskIndex].column = columnName;
-        localStorage.setItem('item', JSON.stringify(items));
-        render();
-        dragitems();
+  common.forEach((e) => {
+    e.addEventListener("click", (event) => {
+      if (!event.target.classList.contains("delbtn")) return;
+      let index = event.target.id;
+      let isdelete = confirm(" Do You Really Want to Delete ?");
+      if (isdelete) {
+        items.splice(index, 1);
       }
-    }
+      localStorage.setItem("item", JSON.stringify(items));
+      render();
+      dragitems();
+    });
   });
-}
-dropitem(left, 'left');     
-dropitem(middel, 'middel');  
-dropitem(right, 'right'); 
-}
-kanbanBoard();  
-function notes(){
-let addnote= document.querySelector('.ri-add-large-fill');
-let notes=document.querySelector('.goal-mid-wrapper .notes')
-let searchbar=document.getElementById('searchbar');
 
-let notesArray=JSON.parse(localStorage.getItem('note'))||[];
-render();
-function save(){
-  localStorage.setItem('note',JSON.stringify(notesArray));
-}
-addnote.addEventListener('click',(e)=>{
-  const data={
-    id:Date.now(),
-    title:"",
-    note:""
+  let selectedItem = null;
+  function dragitems() {
+    document.querySelectorAll(".item").forEach((item) => {
+      item.addEventListener("dragstart", (e) => {
+        selectedItem = e.currentTarget;
+      });
+
+      item.addEventListener("dragend", () => {
+        selectedItem = null;
+      });
+    });
   }
-  notesArray.push(data);
-  save();
+
+  function dropitem(container, columnName) {
+    container.addEventListener("dragover", (e) => {
+      e.preventDefault();
+    });
+
+    container.addEventListener("drop", () => {
+      if (selectedItem) {
+        container.appendChild(selectedItem);
+        const taskIndex = selectedItem.getAttribute("data-index");
+        if (taskIndex !== null) {
+          items[taskIndex].column = columnName;
+          localStorage.setItem("item", JSON.stringify(items));
+          render();
+          dragitems();
+        }
+      }
+    });
+  }
+
+  dropitem(left, "left");
+  dropitem(middel, "middel");
+  dropitem(right, "right");
+}
+kanbanBoard();
+
+function notes() {
+  let addnote = document.querySelector(".ri-add-large-fill");
+  let notes = document.querySelector(".goal-mid-wrapper .notes");
+  let searchbar = document.getElementById("searchbar");
+
+  let notesArray = JSON.parse(localStorage.getItem("note")) || [];
   render();
-});
-function render(filternotes=notesArray){
-let notedata="";
-filternotes.forEach((e)=>{
-notedata+=`<div class="note" data-id="${e.id}">
-              <div class="bar">
-                 <input type="text"  class="notesname" name="nname" value="${e.title}"  placeholder="Title">
-                 <span class="closenote" data-id="${e.id}"><i class="ri-close-circle-fill"></i></span>
-              </div>
-              <textarea name="desc" class="notesdesc" placeholder="Note">${e.note}</textarea>
-            </div>`
-})
-notes.innerHTML=notedata; 
-}
-searchbar.addEventListener('input',function(){
-  let searchtxt=this.value.toLowerCase().trim();
-  let searchArray=notesArray.filter((e)=>{
-    return e.title.toLowerCase().includes(searchtxt)||e.note.toLowerCase().includes(searchtxt)
-  });
-  render(searchArray);
-})
-notes.addEventListener('click',(e)=>{
-   const closeBtn = e.target.closest('.closenote');
-   if(closeBtn){
-    let index=Number(closeBtn.dataset.id);
-    let x=confirm("Wanna Remove this note ??");
-    if(x){
-       notesArray=notesArray.filter(e=>e.id !== index);
-    }
+
+  function save() {
+    localStorage.setItem("note", JSON.stringify(notesArray));
+  }
+
+  addnote.addEventListener("click", () => {
+    const data = {
+      id: Date.now(),
+      title: "",
+      note: ""
+    };
+    notesArray.push(data);
     save();
-    searchbar.dispatchEvent(new Event('input'));
-   }
-})
-notes.addEventListener("input",(e)=>{
-  if(!e.target.matches(".notesname, .notesdesc"))return;
-  const noteDiv = e.target.closest(".note");
-  const index = Number(noteDiv.dataset.id);
-  const noteObj =notesArray.find(e=>e.id === index);
-  if (!noteObj) return;
-  if (e.target.classList.contains("notesname")) {
-    let cleantitle=e.target.value.trim().replace(/\s+/g, ' ');
-    noteObj.title = cleantitle;
+    render();
+  });
+
+  function render(filternotes = notesArray) {
+    let notedata = "";
+    filternotes.forEach((e) => {
+      notedata += `<div class="note" data-id="${e.id}">
+        <div class="bar">
+          <input type="text" class="notesname" name="nname" value="${e.title}" placeholder="Title">
+          <span class="closenote" data-id="${e.id}"><i class="ri-close-circle-fill"></i></span>
+        </div>
+        <textarea name="desc" class="notesdesc" placeholder="Note">${e.note}</textarea>
+      </div>`;
+    });
+    notes.innerHTML = notedata;
   }
-  if (e.target.classList.contains("notesdesc")) {
-    let cleannote=e.target.value.trim().replace(/\s+/g, ' ');
-    noteObj.note = cleannote;
-  }
-  save();
-}); 
+
+  searchbar.addEventListener("input", function () {
+    let searchtxt = this.value.toLowerCase().trim();
+    let searchArray = notesArray.filter((e) => {
+      return e.title.toLowerCase().includes(searchtxt) || e.note.toLowerCase().includes(searchtxt);
+    });
+    render(searchArray);
+  });
+
+  notes.addEventListener("click", (e) => {
+    const closeBtn = e.target.closest(".closenote");
+    if (closeBtn) {
+      let index = Number(closeBtn.dataset.id);
+      let x = confirm("Wanna Remove this note ??");
+      if (x) {
+        notesArray = notesArray.filter((e) => e.id !== index);
+      }
+      save();
+      searchbar.dispatchEvent(new Event("input"));
+    }
+  });
+
+  notes.addEventListener("input", (e) => {
+    if (!e.target.matches(".notesname, .notesdesc")) return;
+    const noteDiv = e.target.closest(".note");
+    const index = Number(noteDiv.dataset.id);
+    const noteObj = notesArray.find((e) => e.id === index);
+    if (!noteObj) return;
+
+    if (e.target.classList.contains("notesname")) {
+      let cleantitle = e.target.value.trim().replace(/\s+/g, " ");
+      noteObj.title = cleantitle;
+    }
+
+    if (e.target.classList.contains("notesdesc")) {
+      let cleannote = e.target.value.trim().replace(/\s+/g, " ");
+      noteObj.note = cleannote;
+    }
+
+    save();
+  });
 }
 notes();
+setup3DInteractions();
